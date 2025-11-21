@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Articulate - The Fast Talking Description Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: centre;
+            align-items: centre;
+            padding: 20px;
+        }
+
+        .game-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 800px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        h1 {
+            colour: #667eea;
+            text-align: centre;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            text-align: centre;
+            colour: #666;
+            margin-bottom: 30px;
+            font-style: italic;
+        }
+
+        .setup-screen, .game-screen {
+            display: none;
+        }
+
+        .setup-screen.active, .game-screen.active {
+            display: block;
+        }
+
+        .team-setup {
+            margin: 30px 0;
+        }
+
+        .team-input {
+            margin-bottom: 20px;
+        }
+
+        .team-input label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            colour: #333;
+        }
+
+        .team-input input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-colour 0.3s;
+        }
+
+        .team-input input:focus {
+            outline: none;
+            border-colour: #667eea;
+        }
+
+        .timer-setup {
+            margin: 20px 0;
+        }
+
+        .timer-setup label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            colour: #333;
+        }
+
+        .timer-setup select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            background: white;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            colour: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 18px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: centre;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .team-score {
+            flex: 1;
+            min-width: 200px;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: centre;
+        }
+
+        .team-1-score {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            colour: white;
+        }
+
+        .team-2-score {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            colour: white;
+        }
+
+        .team-score.active {
+            box-shadow: 0 0 0 4px #ffd700;
+        }
+
+        .team-name {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .score {
+            font-size: 32px;
+            font-weight: bold;
+        }
+
+        .timer-display {
+            width: 100%;
+            text-align: centre;
+            margin: 20px 0;
+        }
+
+        .timer {
+            font-size: 48px;
+            font-weight: bold;
+            colour: #667eea;
+            padding: 20px;
+            background: #f0f0f0;
+            border-radius: 15px;
+            display: inline-block;
+            min-width: 150px;
+        }
+
+        .timer.warning {
+            colour: #f5576c;
+            animation: pulse 0.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .category-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            colour: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: centre;
+            margin: 20px 0;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .category {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .word {
+            font-size: 42px;
+            font-weight: bold;
+            padding: 20px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 10px;
+            margin: 10px 0;
+        }
+
+        .game-controls {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .game-controls button {
+            margin: 0;
+        }
+
+        .btn-correct {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        }
+
+        .btn-pass {
+            background: linear-gradient(135deg, #fc4a1a 0%, #f7b733 100%);
+        }
+
+        .btn-start {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .instructions {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 4px solid #667eea;
+        }
+
+        .instructions h3 {
+            colour: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .instructions ul {
+            margin-left: 20px;
+        }
+
+        .instructions li {
+            margin: 8px 0;
+            colour: #555;
+        }
+
+        .round-info {
+            text-align: centre;
+            font-size: 18px;
+            colour: #666;
+            margin: 15px 0;
+        }
+
+        .waiting-screen {
+            text-align: centre;
+            padding: 40px;
+        }
+
+        .waiting-screen h2 {
+            colour: #667eea;
+            margin-bottom: 20px;
+        }
+
+        .winner-screen {
+            display: none;
+            text-align: centre;
+            padding: 40px;
+        }
+
+        .winner-screen.active {
+            display: block;
+        }
+
+        .winner-screen h2 {
+            colour: #667eea;
+            font-size: 3em;
+            margin-bottom: 20px;
+        }
+
+        .final-scores {
+            display: flex;
+            justify-content: centre;
+            gap: 30px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+
+        .final-score-card {
+            padding: 30px;
+            border-radius: 15px;
+            min-width: 200px;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>🎯 Articulate</h1>
+        <p class="subtitle">The Fast Talking Description Game</p>
+
+        <!-- Setup Screen -->
+        <div class="setup-screen active">
+            <div class="instructions">
+                <h3>How to Play</h3>
+                <ul>
+                    <li>Teams take turns describing words to their teammates</li>
+                    <li>You cannot say the word itself or any part of it</li>
+                    <li>Your team scores a point for each correct guess</li>
+                    <li>You can pass on difficult words</li>
+                    <li>First team to 30 points wins!</li>
+                </ul>
+            </div>
+
+            <div class="team-setup">
+                <div class="team-input">
+                    <label for="team1-name">Team 1 Name:</label>
+                    <input type="text" id="team1-name" placeholder="Enter team name" value="Team 1">
+                </div>
+
+                <div class="team-input">
+                    <label for="team2-name">Team 2 Name:</label>
+                    <input type="text" id="team2-name" placeholder="Enter team name" value="Team 2">
+                </div>
+
+                <div class="timer-setup">
+                    <label for="round-time">Round Duration:</label>
+                    <select id="round-time">
+                        <option value="30">30 seconds</option>
+                        <option value="45">45 seconds</option>
+                        <option value="60" selected>60 seconds</option>
+                    </select>
+                </div>
+            </div>
+
+            <button onclick="startGame()">Start Game</button>
+        </div>
+
+        <!-- Game Screen -->
+        <div class="game-screen">
+            <div class="game-header">
+                <div class="team-score team-1-score" id="team1-display">
+                    <div class="team-name" id="team1-name-display">Team 1</div>
+                    <div class="score" id="team1-score">0</div>
+                </div>
+                <div class="team-score team-2-score" id="team2-display">
+                    <div class="team-name" id="team2-name-display">Team 2</div>
+                    <div class="score" id="team2-score">0</div>
+                </div>
+            </div>
+
+            <div class="round-info" id="round-info">
+                Get ready to start!
+            </div>
+
+            <div class="timer-display">
+                <div class="timer" id="timer">60</div>
+            </div>
+
+            <div class="waiting-screen" id="waiting-screen">
+                <h2 id="turn-message">Team 1's Turn!</h2>
+                <p>Choose a describer from your team. When ready, press Start Round.</p>
+                <button class="btn-start" onclick="startRound()">Start Round</button>
+            </div>
+
+            <div class="category-card" id="card-display" style="display: none;">
+                <div class="category" id="category">OBJECT</div>
+                <div class="word" id="word">KANGAROO</div>
+            </div>
+
+            <div class="game-controls" id="game-controls" style="display: none;">
+                <button class="btn-correct" onclick="correctGuess()">✓ Correct</button>
+                <button class="btn-pass" onclick="passWord()">→ Pass</button>
+            </div>
+        </div>
+
+        <!-- Winner Screen -->
+        <div class="winner-screen" id="winner-screen">
+            <h2>🏆 <span id="winner-name">Team 1</span> Wins!</h2>
+            <div class="final-scores" id="final-scores"></div>
+            <button onclick="resetGame()">Play Again</button>
+        </div>
+    </div>
+
+    <script>
+        const categories = {
+            'OBJECT': ['Kangaroo', 'Boomerang', 'Umbrella', 'Kettle', 'Torch', 'Bicycle', 'Sunglasses', 'Wallet', 'Compass', 'Ladder', 'Hammer', 'Scissors', 'Envelope', 'Trophy', 'Anchor', 'Telescope', 'Microphone', 'Parachute', 'Binoculars', 'Thermometer'],
+            'ACTION': ['Swimming', 'Dancing', 'Cooking', 'Singing', 'Running', 'Jumping', 'Painting', 'Writing', 'Climbing', 'Driving', 'Flying', 'Surfing', 'Sleeping', 'Laughing', 'Whispering', 'Juggling', 'Skiing', 'Fishing', 'Sneezing', 'Yawning'],
+            'PERSON': ['Teacher', 'Pilot', 'Chef', 'Doctor', 'Firefighter', 'Scientist', 'Musician', 'Athlete', 'Detective', 'Lawyer', 'Architect', 'Photographer', 'Librarian', 'Mechanic', 'Surgeon', 'Astronaut', 'Journalist', 'Plumber', 'Electrician', 'Dentist'],
+            'WORLD': ['Australia', 'Paris', 'Desert', 'Mountain', 'Ocean', 'Forest', 'Beach', 'City', 'Village', 'Island', 'Valley', 'Harbour', 'Rainforest', 'Glacier', 'Volcano', 'Canyon', 'Reef', 'Peninsula', 'Outback', 'River'],
+            'NATURE': ['Butterfly', 'Rainbow', 'Thunder', 'Sunset', 'Waterfall', 'Blizzard', 'Earthquake', 'Lightning', 'Tornado', 'Avalanche', 'Drought', 'Fog', 'Frost', 'Monsoon', 'Cyclone', 'Eclipse', 'Tide', 'Wind', 'Cloud', 'Storm'],
+            'RANDOM': ['Birthday', 'Holiday', 'Wedding', 'Breakfast', 'Midnight', 'Weekend', 'Festival', 'Celebration', 'Competition', 'Adventure', 'Mystery', 'Dream', 'Memory', 'Secret', 'Surprise', 'Magic', 'Treasure', 'Journey', 'Discovery', 'Victory']
+        };
+
+        let gameState = {
+            team1Name: 'Team 1',
+            team2Name: 'Team 2',
+            team1Score: 0,
+            team2Score: 0,
+            currentTeam: 1,
+            roundTime: 60,
+            timeLeft: 60,
+            timerInterval: null,
+            usedWords: [],
+            roundActive: false,
+            winningScore: 30
+        };
+
+        function startGame() {
+            gameState.team1Name = document.getElementById('team1-name').value || 'Team 1';
+            gameState.team2Name = document.getElementById('team2-name').value || 'Team 2';
+            gameState.roundTime = parseInt(document.getElementById('round-time').value);
+            gameState.timeLeft = gameState.roundTime;
+
+            document.getElementById('team1-name-display').textContent = gameState.team1Name;
+            document.getElementById('team2-name-display').textContent = gameState.team2Name;
+            document.getElementById('timer').textContent = gameState.roundTime;
+
+            document.querySelector('.setup-screen').classList.remove('active');
+            document.querySelector('.game-screen').classList.add('active');
+
+            updateTurnDisplay();
+        }
+
+        function updateTurnDisplay() {
+            const turnMessage = document.getElementById('turn-message');
+            const currentTeamName = gameState.currentTeam === 1 ? gameState.team1Name : gameState.team2Name;
+            turnMessage.textContent = `${currentTeamName}'s Turn!`;
+
+            document.getElementById('team1-display').classList.toggle('active', gameState.currentTeam === 1);
+            document.getElementById('team2-display').classList.toggle('active', gameState.currentTeam === 2);
+        }
+
+        function startRound() {
+            gameState.roundActive = true;
+            gameState.timeLeft = gameState.roundTime;
+            
+            document.getElementById('waiting-screen').style.display = 'none';
+            document.getElementById('card-display').style.display = 'block';
+            document.getElementById('game-controls').style.display = 'flex';
+            
+            showNewWord();
+            startTimer();
+        }
+
+        function showNewWord() {
+            const categoryKeys = Object.keys(categories);
+            const randomCategory = categoryKeys[Math.floor(Math.random() * categoryKeys.length)];
+            const words = categories[randomCategory];
+            
+            let word;
+            let attempts = 0;
+            do {
+                word = words[Math.floor(Math.random() * words.length)];
+                attempts++;
+            } while (gameState.usedWords.includes(word) && attempts < 50);
+            
+            if (!gameState.usedWords.includes(word)) {
+                gameState.usedWords.push(word);
+            }
+            
+            document.getElementById('category').textContent = randomCategory;
+            document.getElementById('word').textContent = word.toUpperCase();
+        }
+
+        function startTimer() {
+            const timerDisplay = document.getElementById('timer');
+            
+            clearInterval(gameState.timerInterval);
+            
+            gameState.timerInterval = setInterval(() => {
+                gameState.timeLeft--;
+                timerDisplay.textContent = gameState.timeLeft;
+                
+                if (gameState.timeLeft <= 10) {
+                    timerDisplay.classList.add('warning');
+                } else {
+                    timerDisplay.classList.remove('warning');
+                }
+                
+                if (gameState.timeLeft <= 0) {
+                    endRound();
+                }
+            }, 1000);
+        }
+
+        function correctGuess() {
+            if (!gameState.roundActive) return;
+            
+            if (gameState.currentTeam === 1) {
+                gameState.team1Score++;
+                document.getElementById('team1-score').textContent = gameState.team1Score;
+                
+                if (gameState.team1Score >= gameState.winningScore) {
+                    endGame(gameState.team1Name);
+                    return;
+                }
+            } else {
+                gameState.team2Score++;
+                document.getElementById('team2-score').textContent = gameState.team2Score;
+                
+                if (gameState.team2Score >= gameState.winningScore) {
+                    endGame(gameState.team2Name);
+                    return;
+                }
+            }
+            
+            showNewWord();
+        }
+
+        function passWord() {
+            if (!gameState.roundActive) return;
+            showNewWord();
+        }
+
+        function endRound() {
+            gameState.roundActive = false;
+            clearInterval(gameState.timerInterval);
+            
+            document.getElementById('card-display').style.display = 'none';
+            document.getElementById('game-controls').style.display = 'none';
+            document.getElementById('waiting-screen').style.display = 'block';
+            
+            gameState.currentTeam = gameState.currentTeam === 1 ? 2 : 1;
+            gameState.timeLeft = gameState.roundTime;
+            document.getElementById('timer').textContent = gameState.roundTime;
+            document.getElementById('timer').classList.remove('warning');
+            
+            updateTurnDisplay();
+        }
+
+        function endGame(winnerName) {
+            gameState.roundActive = false;
+            clearInterval(gameState.timerInterval);
+            
+            document.querySelector('.game-screen').classList.remove('active');
+            document.getElementById('winner-screen').classList.add('active');
+            document.getElementById('winner-name').textContent = winnerName;
+            
+            const finalScoresDiv = document.getElementById('final-scores');
+            finalScoresDiv.innerHTML = `
+                <div class="final-score-card team-1-score">
+                    <div class="team-name">${gameState.team1Name}</div>
+                    <div class="score">${gameState.team1Score}</div>
+                </div>
+                <div class="final-score-card team-2-score">
+                    <div class="team-name">${gameState.team2Name}</div>
+                    <div class="score">${gameState.team2Score}</div>
+                </div>
+            `;
+        }
+
+        function resetGame() {
+            gameState = {
+                team1Name: 'Team 1',
+                team2Name: 'Team 2',
+                team1Score: 0,
+                team2Score: 0,
+                currentTeam: 1,
+                roundTime: 60,
+                timeLeft: 60,
+                timerInterval: null,
+                usedWords: [],
+                roundActive: false,
+                winningScore: 30
+            };
+            
+            document.getElementById('team1-score').textContent = '0';
+            document.getElementById('team2-score').textContent = '0';
+            
+            document.getElementById('winner-screen').classList.remove('active');
+            document.querySelector('.setup-screen').classList.add('active');
+        }
+    </script>
+</body>
+</html>
